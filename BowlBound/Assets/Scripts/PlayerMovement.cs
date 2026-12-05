@@ -28,6 +28,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 standingOffset;
     private Vector3 standingScale;
 
+    // 1 = kanan, -1 = kiri
+    public int FacingDirection { get; private set; } = 1;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -97,6 +100,11 @@ public class PlayerMovement : MonoBehaviour
             if (CanUse(PlayerAbility.MoveRight))
                 moveInput = 1f;
         }
+
+        if (moveInput != 0)
+        {
+            FacingDirection = moveInput > 0 ? 1 : -1;
+        }
     }
 
     private void HandleJumpInput()
@@ -139,7 +147,9 @@ public class PlayerMovement : MonoBehaviour
             return;
 
         if (Keyboard.current.sKey.wasPressedThisFrame)
+        {
             SetCrawling(!isCrawling);
+        }
     }
 
     private void SetCrawling(bool crawling)
@@ -176,7 +186,9 @@ public class PlayerMovement : MonoBehaviour
     public void RefreshAbilityState(bool refillJumps = false)
     {
         if (!CanUse(PlayerAbility.Crawl) && isCrawling)
+        {
             SetCrawling(false);
+        }
 
         int allowedJumps = GetAllowedJumpCount();
 
