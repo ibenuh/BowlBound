@@ -108,6 +108,9 @@ public class AbilitySacrificeManager : MonoBehaviour
         selectedIndex = 0;
         confirming = false;
         menuOpen = true;
+
+        // Tambahkan baris ini:
+        GameManager.Instance?.SetGameState(GameState.SacrificeSelection);
     }
 
     private void Update()
@@ -281,6 +284,8 @@ public class AbilitySacrificeManager : MonoBehaviour
         menuOpen = false;
         confirming = false;
         activeCheckpoint = null;
+
+        GameManager.Instance?.SetGameState(GameState.Playing);
     }
 
     public void ResetForNextLevel()

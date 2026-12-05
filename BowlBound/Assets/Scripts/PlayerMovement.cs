@@ -42,11 +42,17 @@ public class PlayerMovement : MonoBehaviour
     }
 
     private void Update()
-    {
-        HandleMovementInput();
-        HandleJumpInput();
-        HandleCrawlInput();
-    }
+        {
+            if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
+            {
+                moveInput = 0f;
+                return;
+            }
+
+            HandleMovementInput();
+            HandleJumpInput();
+            HandleCrawlInput();
+        }
 
     private void FixedUpdate()
     {
