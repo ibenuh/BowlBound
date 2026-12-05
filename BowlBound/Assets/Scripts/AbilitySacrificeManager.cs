@@ -258,25 +258,25 @@ public class AbilitySacrificeManager : MonoBehaviour
         return ability.ToString();
     }
 
-    private void ConfirmSacrifice()
-    {
-        if (availableChoices.Count == 0)
-            return;
+        private void ConfirmSacrifice()
+        {
+            if (availableChoices.Count == 0)
+                return;
 
-        PlayerAbility selectedAbility =
-            availableChoices[selectedIndex];
+            PlayerAbility selectedAbility = availableChoices[selectedIndex];
+            FoodBowlCheckpoint checkpointToMark = activeCheckpoint;
 
-        sacrificedAbilities.Add(selectedAbility);
+            sacrificedAbilities.Add(selectedAbility);
+            Debug.Log("Sacrificed ability: " + selectedAbility);
 
-        if (activeCheckpoint != null)
-            activeCheckpoint.MarkUsed();
+            // Tutup menu dulu, baru tandai checkpoint (biar tidak menimpa pause Level Complete)
+            CloseMenu();
 
-        Debug.Log("Sacrificed ability: " + selectedAbility);
+            if (checkpointToMark != null)
+                checkpointToMark.MarkUsed();
 
-        CloseMenu();
-
-        if (playerMovement != null)
-            playerMovement.RefreshAbilityState();
+            if (playerMovement != null)
+                playerMovement.RefreshAbilityState();
     }
 
     private void CloseMenu()
