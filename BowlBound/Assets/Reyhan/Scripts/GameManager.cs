@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -10,7 +11,7 @@ public class GameManager : MonoBehaviour
     public Vector3 CurrentCheckpointPosition { get; private set; }
     public bool HasCheckpoint { get; private set; } = false;
 
-    // Event for UI (Pause Menu / Food Bowl UI) and Player to react to state changes
+    // Event for UI (Pause Menu / Food Bowl UI) to react to state changes
     public event Action<GameState> OnGameStateChanged;
 
     private void Awake()
@@ -25,10 +26,18 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // Listen for Escape key to toggle Pause Menu (ignored during SacrificeSelection)
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Keyboard.current == null) return;
+
+        // Toggle Pause with Escape (only when Playing or Paused, not during SacrificeSelection)
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             TogglePause();
+        }
+
+        // Quick Restart with R key (helpful if player gets softlocked)
+        if (CurrentState == GameState.Playing && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            RestartLevel();
         }
     }
 
@@ -64,7 +73,6 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[GameManager] Checkpoint saved at: {position}");
     }
 
-    // Called by KillZone when the player falls out of bounds
     public void RespawnPlayer(GameObject player)
     {
         if (!HasCheckpoint)
@@ -76,7 +84,6 @@ public class GameManager : MonoBehaviour
 
         player.transform.position = CurrentCheckpointPosition;
 
-        // Reset falling momentum so player doesn't keep falling fast after respawn
         Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
         if (rb != null)
         {
@@ -86,27 +93,9 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[GameManager] Player respawned at checkpoint: {CurrentCheckpointPosition}");
     }
 
-    // One-door function for UI "Sacrifice" confirmation button
-    public void ConfirmSacrifice(AbilityType abilityToSacrifice)
-    {
-        if (CurrentState != GameState.SacrificeSelection) return;
-
-        if (AbilityManager.Instance != null)
-        {
-            AbilityManager.Instance.SacrificeAbility(abilityToSacrifice);
-        }
-
-        // Automatically resume gameplay after sacrifice
-        SetGameState(GameState.Playing);
-    }
-
     public void RestartLevel()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-
-    // --- Context Menu helpers for testing in Inspector ---
-    [ContextMenu("Test: Confirm Sacrifice (Claw)")]
-    private void TestConfirmSacrifice() => ConfirmSacrifice(AbilityType.Claw);
 }
