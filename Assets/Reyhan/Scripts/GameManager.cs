@@ -23,6 +23,15 @@ public class GameManager : MonoBehaviour
         Instance = this;
     }
 
+    private void Update()
+    {
+        // Listen for Escape key to toggle Pause Menu (ignored during SacrificeSelection)
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            TogglePause();
+        }
+    }
+
     public void SetGameState(GameState newState)
     {
         if (CurrentState == newState) return;
@@ -55,6 +64,42 @@ public class GameManager : MonoBehaviour
         Debug.Log($"[GameManager] Checkpoint saved at: {position}");
     }
 
+    // Called by KillZone when the player falls out of bounds
+    public void RespawnPlayer(GameObject player)
+    {
+        if (!HasCheckpoint)
+        {
+            Debug.LogWarning("[GameManager] No checkpoint saved yet! Restarting level instead.");
+            RestartLevel();
+            return;
+        }
+
+        player.transform.position = CurrentCheckpointPosition;
+
+        // Reset falling momentum so player doesn't keep falling fast after respawn
+        Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        Debug.Log($"[GameManager] Player respawned at checkpoint: {CurrentCheckpointPosition}");
+    }
+
+    // One-door function for UI "Sacrifice" confirmation button
+    public void ConfirmSacrifice(AbilityType abilityToSacrifice)
+    {
+        if (CurrentState != GameState.SacrificeSelection) return;
+
+        if (AbilityManager.Instance != null)
+        {
+            AbilityManager.Instance.SacrificeAbility(abilityToSacrifice);
+        }
+
+        // Automatically resume gameplay after sacrifice
+        SetGameState(GameState.Playing);
+    }
+
     public void RestartLevel()
     {
         Time.timeScale = 1f;
@@ -62,12 +107,6 @@ public class GameManager : MonoBehaviour
     }
 
     // --- Context Menu helpers for testing in Inspector ---
-    [ContextMenu("Test: Pause Game")]
-    private void TestPause() => TogglePause();
-
-    [ContextMenu("Test: Open Sacrifice State")]
-    private void TestSacrificeState() => SetGameState(GameState.SacrificeSelection);
-
-    [ContextMenu("Test: Resume Playing")]
-    private void TestResume() => SetGameState(GameState.Playing);
+    [ContextMenu("Test: Confirm Sacrifice (Claw)")]
+    private void TestConfirmSacrifice() => ConfirmSacrifice(AbilityType.Claw);
 }
