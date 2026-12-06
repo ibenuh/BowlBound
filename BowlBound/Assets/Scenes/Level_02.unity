@@ -2698,6 +2698,7 @@ MonoBehaviour:
   nextLevelScene: Level_03
   mainMenuScene: MainMenu
   levelCompletePanel: {fileID: 542162452}
+  currentLevelNumber: 2
   inGameHUD: {fileID: 1988874472}
 --- !u!4 &2016612616
 Transform:

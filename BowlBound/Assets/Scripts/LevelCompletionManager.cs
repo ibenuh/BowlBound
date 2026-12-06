@@ -13,6 +13,7 @@ public class LevelCompletionManager : MonoBehaviour
     [Header("UI Panel")]
     [SerializeField] private GameObject levelCompletePanel;
 
+    [SerializeField] private int currentLevelNumber = 1;
     [SerializeField] private InGameHUD inGameHUD;
 
     // Event untuk animasi DOTween nanti
@@ -51,8 +52,9 @@ public class LevelCompletionManager : MonoBehaviour
     private void CompleteLevel()
     {
         levelCompleted = true;
-        Debug.Log($"{SceneManager.GetActiveScene().name} COMPLETE!");
-
+        Debug.Log($"{SceneManager.GetActiveScene().name} COMPLETE! CurrentLevelNumber = {currentLevelNumber}");
+        MainMenuManager.UnlockNextLevel(currentLevelNumber + 1);
+        Debug.Log($"[LevelCompletion] Menyimpan unlock level: {currentLevelNumber + 1}");
         // Pause game saat panel muncul
         if (GameManager.Instance != null)
             GameManager.Instance.SetGameState(GameState.Paused);

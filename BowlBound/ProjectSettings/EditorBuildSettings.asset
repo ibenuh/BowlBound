@@ -8,9 +8,12 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/BowlBound_Main.unity
     guid: 771c5ad9c2e13f545a44a54e86b0fa13
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 812c04e214a43e6458bea65ace42dbf8
   - enabled: 1
     path: Assets/Scenes/Level_01.unity
     guid: 10e277215e4b89b46b30f95bb52a88e1

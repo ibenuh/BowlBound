@@ -978,7 +978,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "You beat the demo! \n\nThanks for playing BowlBound"
+  m_text: "You beat the demo! \n\nThanks for playing Fishy Trade"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 97482b0e1397dd94f8929428fe85266f, type: 2}
   m_sharedMaterial: {fileID: -35084011464670292, guid: 97482b0e1397dd94f8929428fe85266f, type: 2}
@@ -4025,6 +4025,7 @@ MonoBehaviour:
   nextLevelScene: Level_05
   mainMenuScene: MainMenu
   levelCompletePanel: {fileID: 1062393542}
+  currentLevelNumber: 5
   inGameHUD: {fileID: 738674138}
 --- !u!4 &1714187133
 Transform:
