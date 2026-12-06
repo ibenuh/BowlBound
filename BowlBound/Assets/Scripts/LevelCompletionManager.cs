@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+
 public class LevelCompletionManager : MonoBehaviour
 {
     [Header("Level Settings")]
@@ -59,31 +60,42 @@ public class LevelCompletionManager : MonoBehaviour
 
     // --- Hubungkan ke OnClick() Button di Unity ---
 
-    public void GoToNextStage()
+   public void GoToNextStage()
     {
-        Time.timeScale = 1f;
-
-        if (!string.IsNullOrEmpty(nextLevelScene))
+        if (string.IsNullOrEmpty(nextLevelScene))
         {
-            SceneManager.LoadScene(nextLevelScene);
+            Debug.LogWarning("[LevelCompletionManager] Next Level Scene belum diisi!");
+            return;
+        }
+
+        if (SceneTransitionManager.Instance != null)
+        {
+            SceneTransitionManager.Instance.TransitionToScene(nextLevelScene);
         }
         else
         {
-            Debug.LogWarning("[LevelCompletionManager] Next Level Scene belum diisi!");
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(nextLevelScene);
         }
     }
 
     public void GoToMainMenu()
     {
-        Time.timeScale = 1f;
-
-        if (!string.IsNullOrEmpty(mainMenuScene))
+        if (string.IsNullOrEmpty(mainMenuScene))
         {
-            SceneManager.LoadScene(mainMenuScene);
+            Debug.LogWarning("[LevelCompletionManager] Main Menu Scene belum diisi!");
+            return;
+        }
+
+        if (SceneTransitionManager.Instance != null)
+        {
+            SceneTransitionManager.Instance.TransitionToScene(mainMenuScene);
         }
         else
         {
-            Debug.LogWarning("[LevelCompletionManager] Main Menu Scene belum diisi!");
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(mainMenuScene);
         }
     }
+    
 }
