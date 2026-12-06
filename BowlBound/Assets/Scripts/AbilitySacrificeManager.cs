@@ -58,19 +58,14 @@ public class AbilitySacrificeManager : MonoBehaviour
         {
             case PlayerAbility.MoveLeft:
                 return introduceMoveLeft;
-
             case PlayerAbility.MoveRight:
                 return introduceMoveRight;
-
             case PlayerAbility.Jump:
                 return introduceJump;
-
             case PlayerAbility.DoubleJump:
                 return introduceDoubleJump;
-
             case PlayerAbility.Crawl:
                 return introduceCrawl;
-
             case PlayerAbility.Claw:
                 return introduceClaw;
         }
@@ -89,10 +84,6 @@ public class AbilitySacrificeManager : MonoBehaviour
                  System.Enum.GetValues(typeof(PlayerAbility)))
         {
             if (!IsIntroduced(ability) || IsSacrificed(ability))
-                continue;
-
-            if (ability == PlayerAbility.DoubleJump &&
-                !CanUse(PlayerAbility.Jump))
                 continue;
 
             availableChoices.Add(ability);
@@ -187,7 +178,6 @@ public class AbilitySacrificeManager : MonoBehaviour
             for (int i = 0; i < availableChoices.Count; i++)
             {
                 PlayerAbility ability = availableChoices[i];
-
                 string label = GetAbilityName(ability);
 
                 if (i == selectedIndex)
@@ -233,23 +223,12 @@ public class AbilitySacrificeManager : MonoBehaviour
     {
         switch (ability)
         {
-            case PlayerAbility.MoveLeft:
-                return "Move Left";
-
-            case PlayerAbility.MoveRight:
-                return "Move Right";
-
-            case PlayerAbility.Jump:
-                return "Jump";
-
-            case PlayerAbility.DoubleJump:
-                return "Double Jump";
-
-            case PlayerAbility.Crawl:
-                return "Crawl";
-
-            case PlayerAbility.Claw:
-                return "Claw";
+            case PlayerAbility.MoveLeft: return "Move Left";
+            case PlayerAbility.MoveRight: return "Move Right";
+            case PlayerAbility.Jump: return "Jump";
+            case PlayerAbility.DoubleJump: return "Double Jump";
+            case PlayerAbility.Crawl: return "Crawl";
+            case PlayerAbility.Claw: return "Claw";
         }
 
         return ability.ToString();
@@ -260,9 +239,7 @@ public class AbilitySacrificeManager : MonoBehaviour
         if (availableChoices.Count == 0)
             return;
 
-        PlayerAbility selectedAbility =
-            availableChoices[selectedIndex];
-
+        PlayerAbility selectedAbility = availableChoices[selectedIndex];
         sacrificedAbilities.Add(selectedAbility);
 
         if (activeCheckpoint != null)
