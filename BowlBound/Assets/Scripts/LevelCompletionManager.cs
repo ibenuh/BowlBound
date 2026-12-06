@@ -13,6 +13,8 @@ public class LevelCompletionManager : MonoBehaviour
     [Header("UI Panel")]
     [SerializeField] private GameObject levelCompletePanel;
 
+    [SerializeField] private InGameHUD inGameHUD;
+
     // Event untuk animasi DOTween nanti
     public event Action OnLevelCompleted;
 
@@ -25,6 +27,9 @@ public class LevelCompletionManager : MonoBehaviour
         {
             levelCompletePanel.SetActive(false);
         }
+
+        if (inGameHUD != null)
+            inGameHUD.UpdateCheckpointProgress(usedFoodBowls, totalFoodBowls);
     }
 
     public void RegisterBowlUsed()
@@ -34,6 +39,8 @@ public class LevelCompletionManager : MonoBehaviour
 
         usedFoodBowls++;
         Debug.Log($"Food Bowls used: {usedFoodBowls}/{totalFoodBowls}");
+        if (inGameHUD != null)
+            inGameHUD.UpdateCheckpointProgress(usedFoodBowls, totalFoodBowls);
 
         if (usedFoodBowls >= totalFoodBowls)
         {
@@ -97,5 +104,20 @@ public class LevelCompletionManager : MonoBehaviour
             SceneManager.LoadScene(mainMenuScene);
         }
     }
+
+    public void RetryLevel()
+{
+    string currentScene = SceneManager.GetActiveScene().name;
+
+    if (SceneTransitionManager.Instance != null)
+    {
+        SceneTransitionManager.Instance.TransitionToScene(currentScene);
+    }
+    else
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(currentScene);
+    }
+}
     
 }

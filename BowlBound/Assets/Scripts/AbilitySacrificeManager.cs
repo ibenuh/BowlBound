@@ -23,6 +23,8 @@ public class AbilitySacrificeManager : MonoBehaviour
     [SerializeField] private bool introduceCrawl = false;
     [SerializeField] private bool introduceClaw = false;
 
+    [SerializeField] private InGameHUD inGameHUD;
+
     private readonly HashSet<PlayerAbility> sacrificedAbilities =
         new HashSet<PlayerAbility>();
 
@@ -267,6 +269,8 @@ public class AbilitySacrificeManager : MonoBehaviour
             FoodBowlCheckpoint checkpointToMark = activeCheckpoint;
 
             sacrificedAbilities.Add(selectedAbility);
+            if (inGameHUD != null)
+            inGameHUD.SetAbilitySacrificed(selectedAbility, true);
             Debug.Log("Sacrificed ability: " + selectedAbility);
 
             // Tutup menu dulu, baru tandai checkpoint (biar tidak menimpa pause Level Complete)
