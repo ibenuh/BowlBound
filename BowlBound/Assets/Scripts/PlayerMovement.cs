@@ -10,6 +10,7 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 12f;
+    [SerializeField] private float doubleJumpForce = 12f;
     [SerializeField] private int maxJumps = 2;
 
     [Header("Crawl Settings")]
@@ -23,12 +24,12 @@ public class PlayerMovement : MonoBehaviour
     private float moveInput;
     private int jumpsRemaining;
     private bool isCrawling;
+    private bool doubleJumpPrimed;
 
     private Vector2 standingSize;
     private Vector2 standingOffset;
     private Vector3 standingScale;
 
-    // 1 = kanan, -1 = kiri
     public int FacingDirection { get; private set; } = 1;
 
     private void Awake()
@@ -59,9 +60,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        float currentSpeed = isCrawling
-            ? crawlSpeed
-            : moveSpeed;
+        float currentSpeed = isCrawling ? crawlSpeed : moveSpeed;
 
         rb.linearVelocity = new Vector2(
             moveInput * currentSpeed,
@@ -77,13 +76,16 @@ public class PlayerMovement : MonoBehaviour
 
     private int GetAllowedJumpCount()
     {
-        if (!CanUse(PlayerAbility.Jump))
-            return 0;
+        bool canJump = CanUse(PlayerAbility.Jump);
+        bool canDoubleJump = CanUse(PlayerAbility.DoubleJump);
 
-        if (!CanUse(PlayerAbility.DoubleJump))
-            return Mathf.Min(maxJumps, 1);
+        if (canJump && canDoubleJump)
+            return maxJumps;
 
-        return maxJumps;
+        if (canJump || canDoubleJump)
+            return 1;
+
+        return 0;
     }
 
     private void HandleMovementInput()
@@ -108,9 +110,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (moveInput != 0)
-        {
             FacingDirection = moveInput > 0 ? 1 : -1;
-        }
     }
 
     private void HandleJumpInput()
@@ -118,25 +118,67 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        if (!CanUse(PlayerAbility.Jump))
+        if (!Keyboard.current.spaceKey.wasPressedThisFrame)
             return;
 
-        jumpsRemaining = Mathf.Min(
-            jumpsRemaining,
-            GetAllowedJumpCount()
-        );
+        if (isCrawling)
+            return;
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame &&
-            jumpsRemaining > 0 &&
-            !isCrawling)
+        bool canJump = CanUse(PlayerAbility.Jump);
+        bool canDoubleJump = CanUse(PlayerAbility.DoubleJump);
+
+        // Jump dan Double Jump aktif
+        if (canJump && canDoubleJump)
         {
-            rb.linearVelocity = new Vector2(
-                rb.linearVelocity.x,
-                jumpForce
-            );
+            if (jumpsRemaining <= 0)
+                return;
+
+            if (jumpsRemaining == maxJumps)
+                PerformJump(jumpForce);
+            else
+                PerformJump(doubleJumpForce);
 
             jumpsRemaining--;
+            return;
         }
+
+        // Hanya Jump aktif
+        if (canJump)
+        {
+            if (jumpsRemaining <= 0)
+                return;
+
+            PerformJump(jumpForce);
+            jumpsRemaining--;
+            return;
+        }
+
+        // Jump dikorbankan, Double Jump masih aktif
+        if (!canJump && canDoubleJump)
+        {
+            if (!doubleJumpPrimed)
+            {
+                doubleJumpPrimed = true;
+                Debug.Log("Double Jump prepared. Press Space again!");
+                return;
+            }
+
+            PerformJump(doubleJumpForce);
+            doubleJumpPrimed = false;
+            jumpsRemaining = 0;
+            return;
+        }
+
+        // Kedua ability dikorbankan
+        jumpsRemaining = 0;
+    }
+
+    private void PerformJump(float force)
+    {
+        rb.linearVelocity = new Vector2(
+            rb.linearVelocity.x,
+            force
+        );
     }
 
     private void HandleCrawlInput()
@@ -153,9 +195,7 @@ public class PlayerMovement : MonoBehaviour
             return;
 
         if (Keyboard.current.sKey.wasPressedThisFrame)
-        {
             SetCrawling(!isCrawling);
-        }
     }
 
     private void SetCrawling(bool crawling)
@@ -192,9 +232,9 @@ public class PlayerMovement : MonoBehaviour
     public void RefreshAbilityState(bool refillJumps = false)
     {
         if (!CanUse(PlayerAbility.Crawl) && isCrawling)
-        {
             SetCrawling(false);
-        }
+
+        doubleJumpPrimed = false;
 
         int allowedJumps = GetAllowedJumpCount();
 
@@ -212,6 +252,7 @@ public class PlayerMovement : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             jumpsRemaining = GetAllowedJumpCount();
+            doubleJumpPrimed = false;
         }
     }
 }
