@@ -23,6 +23,8 @@ public class AbilitySacrificeManager : MonoBehaviour
     [SerializeField] private bool introduceCrawl = false;
     [SerializeField] private bool introduceClaw = false;
 
+    [SerializeField] private InGameHUD inGameHUD;
+
     private readonly HashSet<PlayerAbility> sacrificedAbilities =
         new HashSet<PlayerAbility>();
 
@@ -58,14 +60,19 @@ public class AbilitySacrificeManager : MonoBehaviour
         {
             case PlayerAbility.MoveLeft:
                 return introduceMoveLeft;
+
             case PlayerAbility.MoveRight:
                 return introduceMoveRight;
+
             case PlayerAbility.Jump:
                 return introduceJump;
+
             case PlayerAbility.DoubleJump:
                 return introduceDoubleJump;
+
             case PlayerAbility.Crawl:
                 return introduceCrawl;
+
             case PlayerAbility.Claw:
                 return introduceClaw;
         }
@@ -86,6 +93,10 @@ public class AbilitySacrificeManager : MonoBehaviour
             if (!IsIntroduced(ability) || IsSacrificed(ability))
                 continue;
 
+            if (ability == PlayerAbility.DoubleJump &&
+                !CanUse(PlayerAbility.Jump))
+                continue;
+
             availableChoices.Add(ability);
         }
 
@@ -99,6 +110,9 @@ public class AbilitySacrificeManager : MonoBehaviour
         selectedIndex = 0;
         confirming = false;
         menuOpen = true;
+
+        // Tambahkan baris ini:
+        GameManager.Instance?.SetGameState(GameState.SacrificeSelection);
     }
 
     private void Update()
@@ -178,6 +192,7 @@ public class AbilitySacrificeManager : MonoBehaviour
             for (int i = 0; i < availableChoices.Count; i++)
             {
                 PlayerAbility ability = availableChoices[i];
+
                 string label = GetAbilityName(ability);
 
                 if (i == selectedIndex)
@@ -223,34 +238,49 @@ public class AbilitySacrificeManager : MonoBehaviour
     {
         switch (ability)
         {
-            case PlayerAbility.MoveLeft: return "Move Left";
-            case PlayerAbility.MoveRight: return "Move Right";
-            case PlayerAbility.Jump: return "Jump";
-            case PlayerAbility.DoubleJump: return "Double Jump";
-            case PlayerAbility.Crawl: return "Crawl";
-            case PlayerAbility.Claw: return "Claw";
+            case PlayerAbility.MoveLeft:
+                return "Move Left";
+
+            case PlayerAbility.MoveRight:
+                return "Move Right";
+
+            case PlayerAbility.Jump:
+                return "Jump";
+
+            case PlayerAbility.DoubleJump:
+                return "Double Jump";
+
+            case PlayerAbility.Crawl:
+                return "Crawl";
+
+            case PlayerAbility.Claw:
+                return "Claw";
         }
 
         return ability.ToString();
     }
 
-    private void ConfirmSacrifice()
-    {
-        if (availableChoices.Count == 0)
-            return;
+        private void ConfirmSacrifice()
+        {
+            if (availableChoices.Count == 0)
+                return;
 
-        PlayerAbility selectedAbility = availableChoices[selectedIndex];
-        sacrificedAbilities.Add(selectedAbility);
+            PlayerAbility selectedAbility = availableChoices[selectedIndex];
+            FoodBowlCheckpoint checkpointToMark = activeCheckpoint;
 
-        if (activeCheckpoint != null)
-            activeCheckpoint.MarkUsed();
+            sacrificedAbilities.Add(selectedAbility);
+            if (inGameHUD != null)
+            inGameHUD.SetAbilitySacrificed(selectedAbility, true);
+            Debug.Log("Sacrificed ability: " + selectedAbility);
 
-        Debug.Log("Sacrificed ability: " + selectedAbility);
+            // Tutup menu dulu, baru tandai checkpoint (biar tidak menimpa pause Level Complete)
+            CloseMenu();
 
-        CloseMenu();
+            if (checkpointToMark != null)
+                checkpointToMark.MarkUsed();
 
-        if (playerMovement != null)
-            playerMovement.RefreshAbilityState();
+            if (playerMovement != null)
+                playerMovement.RefreshAbilityState();
     }
 
     private void CloseMenu()
@@ -258,6 +288,8 @@ public class AbilitySacrificeManager : MonoBehaviour
         menuOpen = false;
         confirming = false;
         activeCheckpoint = null;
+
+        GameManager.Instance?.SetGameState(GameState.Playing);
     }
 
     public void ResetForNextLevel()

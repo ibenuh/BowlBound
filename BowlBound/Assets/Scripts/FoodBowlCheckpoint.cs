@@ -37,6 +37,8 @@ public class FoodBowlCheckpoint : MonoBehaviour
 
         checkpointUsed = true;
 
+        GameManager.Instance?.SetCheckpoint(transform.position);
+
         if (levelManager != null)
         {
             levelManager.RegisterBowlUsed();
